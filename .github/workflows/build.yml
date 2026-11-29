@@ -1,0 +1,35 @@
+name: Build TVS Apache APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract project
+        run: unzip TVS_Apache_Smart_Meter_Android_Starter.zip -d work
+
+      - name: Build APK
+        run: |
+          cd work/TVS_Apache_Smart_Meter
+          gradle assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TVS-Apache-APK
+          path: work/TVS_Apache_Smart_Meter/app/build/outputs/apk/debug/app-debug.apk
+          
